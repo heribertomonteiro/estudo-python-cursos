@@ -1,9 +1,18 @@
 from django.urls import path
-from .views import AvaliacoesAPIView, CursosAPIView, CursoAPIView, AvaliacaoAPIView
+from .views import AvaliacoesAPIView, CursosAPIView, CursoAPIView, AvaliacaoAPIView, CursosViewSet, AvaliacoesViewSet
+from rest_framework.routers import DefaultRouter
+
+router = DefaultRouter()
+router.register(r'cursos', CursosViewSet, basename='cursos')
+router.register(r'avaliacoes', AvaliacoesViewSet, basename='avaliacoes')
 
 urlpatterns = [
     path('cursos/', CursosAPIView.as_view(), name='cursos'),
-    path('curso/<int:pk>/', CursoAPIView.as_view(), name='curso'),
+    path('cursos/<int:pk>/', CursoAPIView.as_view(), name='curso'),
     path('avaliacoes/', AvaliacoesAPIView.as_view(), name='avaliacoes'),
-    path('avaliacao/<int:pk>/', AvaliacaoAPIView.as_view(), name='avaliacao'),
+    path('avaliacoes/<int:avaliacao_pk>/', AvaliacaoAPIView.as_view(), name='avaliacao'),
+    path('cursos/<int:curso_pk>/avaliacoes/', AvaliacoesAPIView.as_view(), name='curso_avaliacoes'),
+    path('cursos/<int:curso_pk>/avaliacoes/<int:avaliacao_pk>/', AvaliacaoAPIView.as_view(), name='curso_avaliacao'),
+
+
 ]
