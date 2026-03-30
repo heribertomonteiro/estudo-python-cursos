@@ -1,10 +1,11 @@
-from rest_framework import generics
+from rest_framework import generics, permissions
 from .models import Curso, Avaliacao
 from .serializers import CursoSerializer, AvaliacaoSerializer
 from rest_framework.generics import get_object_or_404
 from rest_framework import viewsets, mixins
 from rest_framework.decorators import action
 from rest_framework.response import Response
+from user.permissions import EhSuperUser
 
 # =========================================== API V1 ===========================================
 
@@ -39,11 +40,20 @@ class AvaliacaoAPIView(generics.RetrieveUpdateDestroyAPIView):
 class CursosViewSet(viewsets.ModelViewSet):
     queryset = Curso.objects.all()
     serializer_class = CursoSerializer
+    permission_classes = [EhSuperUser, permissions.IsAuthenticatedOrReadOnly]
 
     @action(detail=True, methods=['get'])
     def avaliacoes(self, request, pk=None):
-        curso = self.get_object()
-        serializer =  AvaliacaoSerializer(curso.avaliacoes.all(), many=True)
+        #pagination
+        self.pagination_class.page_size = 1
+        avaliacoes = Avaliacao.objects.filter(curso_id=pk)
+        page = self.paginate_queryset(avaliacoes)
+
+        if page is not None:
+            serializer = AvaliacaoSerializer(page, many=True)
+            return self.get_paginated_response(serializer.data)
+
+        serializer =  AvaliacaoSerializer(avaliacoes.all(), many=True)
         return Response(serializer.data)
     
 ''' ViewSet padrão
@@ -54,5 +64,6 @@ class AvaliacoesViewSet(viewsets.ModelViewSet):
 
 # ViewSet customizado
 class AvaliacoesViewSet(mixins.CreateModelMixin, mixins.RetrieveModelMixin, mixins.UpdateModelMixin, mixins.DestroyModelMixin, viewsets.GenericViewSet):
+    
     queryset = Avaliacao.objects.all()
     serializer_class = AvaliacaoSerializer
